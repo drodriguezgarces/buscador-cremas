@@ -35,4 +35,7 @@ return [
         ],
     ],
 
+    'scraper' => [
+        'user_agent' => env('SCRAPER_USER_AGENT', 'BuscadorCremas/0.1'),
+    ],
 ];
