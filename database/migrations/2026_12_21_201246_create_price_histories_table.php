@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('offer_id')->constrained()->cascadeOnDelete();
             $table->decimal('price', 8, 2);
             $table->timestamp('recorded_at');
+            $table->index(['offer_id', 'recorded_at']);
         });
     }
 

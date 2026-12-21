@@ -26,11 +26,21 @@ class ScrapePrimor extends Command
                 ->first();
 
             if ($offer) {
+                $priceChanged = abs((float) $offer->price - $item->price) > 0.001;
+
                 $offer->update([
                     'price' => $item->price,
                     'url' => $item->url,
                     'scraped_at' => now(),
                 ]);
+
+                if ($priceChanged) {
+                    $offer->history()->create([
+                        'price' => $item->price,
+                        'recorded_at' => now(),
+                    ]);
+                }
+
                 continue;
             }
 
@@ -45,6 +55,11 @@ class ScrapePrimor extends Command
                 'url' => $item->url,
                 'price' => $item->price,
                 'scraped_at' => now(),
+            ]);
+
+             $offer->history()->create([
+                'price' => $item->price,
+                'recorded_at' => now(),
             ]);
         }
 
