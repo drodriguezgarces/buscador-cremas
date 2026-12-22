@@ -59,4 +59,29 @@ class PrimorScraper
 
         return array_values($products);
     }
+
+    /** @return array{volume_ml: ?int, ean: ?string} */
+    public function parseDetail(string $html): array
+    {
+        $crawler = new Crawler($html);
+
+        $volumeMl = null;
+        $cell = $crawler->filter('#product-attribute-volumen td.product-attribute-value');
+
+        if ($cell->count() && preg_match('/\d+(?:[.,]\d+)?/', $cell->text(), $m)) {
+            $volumeMl = (int) round((float) str_replace(',', '.', $m[0]));
+        }
+
+        $ean = null;
+        foreach ($crawler->filter('script[type="application/ld+json"]') as $node) {
+            $data = json_decode($node->textContent, true);
+
+            if (is_array($data) && ! empty($data['gs1:gtin'])) {
+                $ean = (string) $data['gs1:gtin'];
+                break;
+            }
+        }
+
+        return ['volume_ml' => $volumeMl, 'ean' => $ean];
+    }
 }

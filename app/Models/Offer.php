@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Offer extends Model
 {
@@ -13,6 +14,15 @@ class Offer extends Model
     protected function casts(): array
     {
         return ['scraped_at' => 'datetime'];
+    }
+
+    protected function pricePer100ml(): Attribute
+    {
+        return Attribute::get(function () {
+            $volume = $this->product?->volume_ml;
+
+            return $volume ? round((float) $this->price / $volume * 100, 2) : null;
+        });
     }
 
     public function product(): BelongsTo
