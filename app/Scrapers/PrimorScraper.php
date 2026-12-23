@@ -60,17 +60,21 @@ class PrimorScraper
         return array_values($products);
     }
 
-    /** @return array{volume_ml: ?int, ean: ?string} */
+    private function attributeNumber(Crawler $crawler, string $attribute): ?int
+    {
+        $cell = $crawler->filter("#product-attribute-{$attribute} td.product-attribute-value");
+
+        if ($cell->count() && preg_match('/\d+(?:[.,]\d+)?/', $cell->text(), $m)) {
+            return (int) round((float) str_replace(',', '.', $m[0]));
+        }
+
+        return null;
+    }
+
+    /** @return array{volume_ml: ?int, weight_g: ?int, ean: ?string} */
     public function parseDetail(string $html): array
     {
         $crawler = new Crawler($html);
-
-        $volumeMl = null;
-        $cell = $crawler->filter('#product-attribute-volumen td.product-attribute-value');
-
-        if ($cell->count() && preg_match('/\d+(?:[.,]\d+)?/', $cell->text(), $m)) {
-            $volumeMl = (int) round((float) str_replace(',', '.', $m[0]));
-        }
 
         $ean = null;
         foreach ($crawler->filter('script[type="application/ld+json"]') as $node) {
@@ -82,6 +86,10 @@ class PrimorScraper
             }
         }
 
-        return ['volume_ml' => $volumeMl, 'ean' => $ean];
+        return [
+            'volume_ml' => $this->attributeNumber($crawler, 'volumen'),
+            'weight_g'  => $this->attributeNumber($crawler, 'volumen_gr'),
+            'ean'       => $ean,
+        ];
     }
 }

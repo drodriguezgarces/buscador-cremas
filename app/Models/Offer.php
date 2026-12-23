@@ -19,9 +19,9 @@ class Offer extends Model
     protected function pricePer100ml(): Attribute
     {
         return Attribute::get(function () {
-            $volume = $this->product?->volume_ml;
+            $size = $this->product?->volume_ml ?? $this->product?->weight_g;
 
-            return $volume ? round((float) $this->price / $volume * 100, 2) : null;
+            return $size ? round((float) $this->price / $size * 100, 2) : null;
         });
     }
 

@@ -18,7 +18,9 @@ class ScrapePrimorDetails extends Command
 
         $offers = Offer::with('product')
             ->where('store_id', $store->id)
-            ->whereHas('product', fn ($q) => $q->whereNull('volume_ml')->orWhereNull('ean'))
+            ->whereHas('product', fn ($q) => $q
+            ->where(fn ($q) => $q->whereNull('volume_ml')->whereNull('weight_g'))
+            ->orWhereNull('ean'))
             ->limit((int) $this->option('limit'))
             ->get();
 
